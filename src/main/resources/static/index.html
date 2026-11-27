@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediBook</title>
+<style>
+:root{--bg:#f3f8f8;--card:#fff;--text:#14302f;--muted:#5d7776;--pri:#0f8b8d;--pri-d:#0b6a6c;--line:#dbe7e6;--chip:#e3f2f1;--ok:#1f9d55;--warn:#b27700;--bad:#c0392b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1a1a;--card:#152626;--text:#e6f2f1;--muted:#93b0ae;--pri:#35b8ba;--pri-d:#5fd0d2;--line:#244040;--chip:#1c3636;--ok:#46c47c;--warn:#e0a82e;--bad:#ef6b5b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);z-index:9}
+.wrap{max-width:980px;margin:0 auto;padding:14px 16px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.brand{font-weight:700;font-size:20px;color:var(--pri)}.logo{vertical-align:-6px;margin-right:6px}
+.tabs{display:flex;gap:6px}
+.tab{border:0;background:none;color:var(--muted);padding:8px 12px;border-radius:8px;font:inherit;cursor:pointer}
+.tab.on{background:var(--chip);color:var(--pri-d);font-weight:600}
+.who{font-size:14px;color:var(--muted)}a{color:var(--pri-d)}
+h2{margin:6px 0 14px;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;gap:12px;align-items:center}
+.av{width:46px;height:46px;border-radius:50%;background:var(--chip);color:var(--pri-d);display:grid;place-items:center;font-weight:700;flex:none}
+.face{width:52px;height:52px;flex:none}
+.muted{color:var(--muted);font-size:14px}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--chip);font-size:13px}
+.chip.Booked{color:var(--warn)}.chip.Completed{color:var(--ok)}.chip.Cancelled{color:var(--bad)}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--pri-d)}.btn.ghost{background:none;color:var(--pri-d);border:1px solid var(--line)}
+.btn.danger{background:none;color:var(--bad);border:1px solid var(--line)}.btn.light{background:#fff;color:#0b6a6c}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+.filters{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.filters>*{flex:1 1 200px}
+.stat{display:flex;gap:18px;margin:10px 0;flex-wrap:wrap}.stat b{display:block;font-size:22px;color:var(--pri-d)}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+#msg{background:var(--bad);color:#fff;padding:10px 16px;text-align:center;display:none}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:10px;align-items:center;background:linear-gradient(135deg,#0b6a6c,#0f8b8d 60%,#35b8ba);color:#fff;border-radius:20px;padding:28px;margin-bottom:22px}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,5vw,38px);line-height:1.15}.hero p{margin:0 0 16px}.hero svg{width:100%;max-height:240px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:20px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--text);font:inherit;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tile span{font-size:28px}.tile:hover{border-color:var(--pri)}
+.gate{max-width:400px;margin:50px auto}.gate input{margin:8px 0}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);width:min(420px,92vw);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--pri-d);color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:20}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+footer{max-width:980px;margin:10px auto 24px;padding:16px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero svg{order:-1;max-height:170px}}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<div id="msg"></div>
+<main class="wrap" id="app"></main>
+<dialog id="dlg"></dialog>
+<footer>MediBook is a demo project and does not give medical advice. In an emergency, call 112 (India) or go to the nearest hospital.</footer>
+<div id="toast"></div>
+<script>
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+function toast(m){ const t=$("#toast"); t.textContent=m; t.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>t.style.display="none",2800); }
+function banner(m){ const b=$("#msg"); b.textContent=m||""; b.style.display=m?"block":"none"; }
+const store = { get(){ try{ return localStorage.getItem("mb_name")||""; }catch(e){ return ""; } }, set(v){ try{ localStorage.setItem("mb_name",v); }catch(e){} } };
+
+/* ---------- pictures ---------- */
+const LOGO = `<svg class="logo" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0f8b8d"/><path d="M16 8v16M8 16h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`;
+const HERO = `<svg viewBox="0 0 320 260" role="img" aria-label="Doctor illustration"><circle cx="170" cy="130" r="112" fill="rgba(255,255,255,.18)"/><rect x="80" y="170" width="180" height="90" rx="40" fill="#fff"/><circle cx="170" cy="112" r="42" fill="#f2c6a0"/><path d="M128 108c0-34 84-34 84 0-14-18-70-18-84 0z" fill="#2b3a3a"/><path d="M140 176c0 34 16 46 30 46s30-12 30-46" fill="none" stroke="#0b6a6c" stroke-width="5" stroke-linecap="round"/><circle cx="170" cy="226" r="8" fill="#0b6a6c"/><rect x="236" y="40" width="44" height="44" rx="12" fill="#fff"/><path d="M258 50v24M246 62h24" stroke="#0f8b8d" stroke-width="8" stroke-linecap="round"/><path d="M30 214h46l12-26 18 48 14-34h40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const SK=["#f2c6a0","#d9a07a","#b97a56","#f0b98d","#c68863","#e8b48a"], HR=["#2b3a3a","#4a2f20","#1f1f1f","#6b4226","#2b2b3a","#3a2a2a"];
+const face = d => `<svg class="face" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="var(--chip)"/><path d="M8 64c2-16 14-20 24-20s22 4 24 20z" fill="#fff"/><path d="M26 46l6 10 6-10" fill="none" stroke="#0f8b8d" stroke-width="2.5"/><circle cx="32" cy="27" r="11" fill="${SK[d.id%6]}"/><path d="M21 26c0-14 22-14 22 0-4-6-18-6-22 0z" fill="${HR[d.id%6]}"/></svg>`;
+const SPEC = {"General Physician":"🩺","Cardiologist":"❤️","Dermatologist":"🧴","Orthopedic":"🦴","Pediatrician":"👶","ENT Specialist":"👂"};
+
+/* ---------- talking to the Spring Boot backend ---------- */
+async function call(url, opt){
+  let r;
+  try{ r = await fetch(url, opt); }catch(e){ throw new Error("Cannot reach the backend. Is Spring Boot running?"); }
+  const t = await r.text(); let d = t;
+  try{ d = JSON.parse(t); }catch(e){}
+  if(!r.ok) throw new Error(typeof d==="string" && d ? d : "Request failed ("+r.status+")");
+  return d;
+}
+const json = body => ({ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) });
+
+/* ---------- state ---------- */
+let docs = [], queues = {}, view = "doctors", name = store.get();
+async function loadDocs(){ try{ docs = await call("/api/doctors"); banner(""); }catch(e){ docs = []; banner(e.message); } }
+async function loadQueues(){
+  const r = await Promise.all(docs.map(d => call("/api/queue/"+d.id).catch(() => null)));
+  docs.forEach((d,i) => queues[d.id] = r[i]);
+}
+
+/* ---------- views ---------- */
+function render(){
+  if(!name){ $("#top").innerHTML=""; return renderName(); }
+  $("#top").innerHTML = `<div class="wrap bar"><span class="brand">${LOGO}MediBook</span>
+   <nav class="tabs">${[["doctors","Doctors"],["appts","My Appointments"],["queue","Live Queue"]].map(([v,l]) => `<button class="tab ${view===v?"on":""}" data-a="tab" data-v="${v}">${l}</button>`).join("")}</nav>
+   <span class="who">${esc(name)} · <a href="#" data-a="rename">Change name</a></span></div>`;
+  if(view==="doctors") renderDoctors(); else if(view==="appts") renderAppts(); else renderQueue();
+}
+function renderName(){
+  $("#app").innerHTML = `<div class="card gate"><h2>Welcome to MediBook</h2><p class="muted">Enter your name to book appointments. Real login comes in the next step.</p>
+   <input id="nm" placeholder="Your full name"><div class="err" id="nerr"></div><button class="btn" style="width:100%" data-a="setname">Continue</button></div>`;
+}
+async function renderDoctors(){
+  await loadDocs(); await loadQueues();
+  const specs = [...new Set(docs.map(d => d.specialization))];
+  $("#app").innerHTML = `<section class="hero"><div><h1>Hello, ${esc(name.split(" ")[0])}. How can we help today?</h1><p>Find a doctor, book a token in seconds and watch your queue live.</p><button class="btn light" data-a="spec" data-s="">Find a doctor</button></div>${HERO}</section>
+   <h2>Browse by specialty</h2><div class="tiles">${Object.entries(SPEC).map(([s,e]) => `<button class="tile" data-a="spec" data-s="${s}"><span>${e}</span>${s}</button>`).join("")}</div>
+   <h2 id="docs">Find a doctor</h2><div class="filters"><input id="q" placeholder="Search by name or specialization"><select id="sp"><option value="">All specializations</option>${specs.map(s => `<option>${esc(s)}</option>`).join("")}</select></div><div class="grid" id="list"></div>`;
+  drawDoctors();
+}
+function drawDoctors(){
+  const q = ($("#q").value||"").toLowerCase(), sp = $("#sp").value;
+  const l = docs.filter(d => (d.name+d.specialization).toLowerCase().includes(q) && (!sp || d.specialization===sp));
+  $("#list").innerHTML = l.length ? l.map(d => { const qu = queues[d.id];
+    return `<div class="card"><div class="row">${face(d)}<div><b>${esc(d.name)}</b><div class="muted">${SPEC[d.specialization]||""} ${esc(d.specialization)} · ${d.experience} yrs</div></div></div>
+     <div class="stat"><span><b>₹${d.fee}</b><span class="muted">Fee</span></span><span><b>${qu ? qu.estimatedWaitMinutes+" min" : "–"}</b><span class="muted">Wait today</span></span></div>
+     <button class="btn" data-a="book" data-id="${d.id}">Book appointment</button></div>`; }).join("") : `<div class="empty">No doctors found.</div>`;
+}
+async function renderAppts(){
+  let list = [];
+  try{ await loadDocs(); list = await call("/api/appointments?patientName="+encodeURIComponent(name)); await loadQueues(); }catch(e){ banner(e.message); }
+  list.sort((a,b) => b.id-a.id);
+  $("#app").innerHTML = `<h2>My appointments</h2>` + (list.length ? `<div class="grid">${list.map(a => {
+    const d = docs.find(x => x.id===a.doctorId) || {name:"Doctor #"+a.doctorId,specialization:"",room:"-",avgMinutes:10};
+    const q = queues[a.doctorId]; let live = "";
+    if(a.status==="Booked" && a.date===today() && q && q.nowServing!=null){ const ahead=Math.max(0,a.token-q.nowServing); live=`<p>Now serving <b>#${q.nowServing}</b> · about <b>${ahead*d.avgMinutes} min</b> to go</p>`; }
+    return `<div class="card"><div class="row"><div class="av">#${a.token}</div><div><b>${esc(d.name)}</b><div class="muted">${esc(d.specialization)} · Room ${esc(d.room)}</div></div></div>
+     <p class="muted">${a.date}${a.reason?" · "+esc(a.reason):""}</p>${live}<span class="chip ${a.status}">${a.status}</span>
+     ${a.status==="Booked"?` <button class="btn danger" data-a="cancel" data-id="${a.id}">Cancel</button>`:""}</div>`; }).join("")}</div>`
+    : `<div class="empty">No appointments for “${esc(name)}” yet. Names must match exactly.</div>`);
+}
+async function renderQueue(){
+  await loadDocs(); await loadQueues();
+  $("#app").innerHTML = `<h2>Live queue (today)</h2><p class="muted">Wait time = patients waiting × the doctor’s average consultation time. <button class="btn ghost" data-a="nextall">Demo: serve next patients</button></p><div class="grid">${docs.map(d => { const q = queues[d.id];
+    return `<div class="card"><b>${esc(d.name)}</b><div class="muted">${esc(d.specialization)} · Room ${esc(d.room)}</div>
+     <div class="stat"><span><b>${q&&q.nowServing!=null?"#"+q.nowServing:"–"}</b><span class="muted">Now serving</span></span><span><b>${q?q.waiting:"–"}</b><span class="muted">Waiting</span></span><span><b>${q?q.estimatedWaitMinutes+" min":"–"}</b><span class="muted">New booking wait</span></span></div></div>`; }).join("")}</div>`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener("input", e => { if(e.target.id==="q") drawDoctors(); });
+document.addEventListener("change", e => { if(e.target.id==="sp") drawDoctors(); });
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-a]"); if(!el) return;
+  const a = el.dataset.a, id = Number(el.dataset.id);
+  if(a!=="close") e.preventDefault();
+  try{
+    if(a==="tab"){ view = el.dataset.v; render(); }
+    else if(a==="setname"){ const v=$("#nm").value.trim(); if(!v){ $("#nerr").textContent="Please enter your name."; return; } name=v; store.set(v); render(); }
+    else if(a==="rename"){ name=""; store.set(""); render(); }
+    else if(a==="spec"){ $("#sp").value = el.dataset.s; drawDoctors(); $("#docs").scrollIntoView({behavior:"smooth"}); }
+    else if(a==="book"){
+      const d = docs.find(x => x.id===id);
+      $("#dlg").innerHTML = `<h3 style="margin-top:0">Book ${esc(d.name)}</h3><p class="muted">${esc(d.specialization)} · ₹${d.fee}</p>
+       <label class="muted">Date</label><input id="bd" type="date" min="${today()}" value="${today()}">
+       <label class="muted">Reason or symptoms (optional)</label><textarea id="br" rows="3"></textarea>
+       <div class="err" id="berr"></div><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-a="close">Cancel</button><button class="btn" data-a="confirm" data-id="${id}">Confirm</button></div>`;
+      $("#dlg").showModal();
+    }
+    else if(a==="close"){ $("#dlg").close(); }
+    else if(a==="confirm"){
+      const body = { doctorId:id, patientName:name, date:$("#bd").value, reason:$("#br").value.trim() };
+      if(!body.date){ $("#berr").textContent="Please pick a date."; return; }
+      try{ const ap = await call("/api/appointments", json(body)); $("#dlg").close(); toast("Booked! Your token is #"+ap.token); view="appts"; render(); }
+      catch(err){ $("#berr").textContent = err.message; }
+    }
+    else if(a==="cancel"){ await call("/api/appointments/"+id+"/cancel", {method:"PUT"}); toast("Appointment cancelled"); render(); }
+    else if(a==="nextall"){ for(const d of docs){ try{ await call("/api/queue/"+d.id+"/next", {method:"PUT"}); }catch(x){} } render(); }
+  }catch(err){ toast(err.message); }
+});
+render();
+</script>
+</body>
+</html>
