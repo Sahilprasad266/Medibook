@@ -11,6 +11,8 @@ A patient-focused healthcare appointment platform with a live queue.
 - Browse doctors by specialty
 - Book and cancel appointments with a token number
 - Live queue with estimated waiting time
+- AI symptom checker (Gemini) with emergency helplines
+- AI report reader for prescriptions and lab reports
 
 ## API endpoints
 - GET /api/doctors
@@ -22,12 +24,15 @@ A patient-focused healthcare appointment platform with a live queue.
 - PUT /api/queue/{doctorId}/next
 - POST /api/auth/register
 - POST /api/auth/login
+- POST /api/symptoms/check
+- POST /api/prescriptions/explain
 
 ## How to run
 1. Install Java 17 or newer
 2. Run: ./mvnw spring-boot:run
 3. Open http://localhost:8080
 4. Create a MySQL database named medibook before running
+5. Set the GEMINI_API_KEY environment variable before running
 
 ## Roadmap
 - AI symptom checker using Gemini 
