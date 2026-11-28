@@ -14,10 +14,17 @@ public class AuthController {
     public record LoginRequest(String email, String password) {}
 
     private final UserRepository users;
+    private final JwtUtil jwt;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    public AuthController(UserRepository users) {
+    public AuthController(UserRepository users, JwtUtil jwt) {
         this.users = users;
+        this.jwt = jwt;
+    }
+
+    private Map<String, Object> response(User u) {
+        return Map.of("id", u.getId(), "name", u.getName(),
+                "email", u.getEmail(), "token", jwt.create(u));
     }
 
     @PostMapping("/register")
@@ -34,8 +41,7 @@ public class AuthController {
         }
         User saved = users.save(new User(req.name().trim(), email,
                 encoder.encode(req.password())));
-        return ResponseEntity.status(201).body(Map.of(
-                "id", saved.getId(), "name", saved.getName(), "email", saved.getEmail()));
+        return ResponseEntity.status(201).body(response(saved));
     }
 
     @PostMapping("/login")
@@ -47,8 +53,6 @@ public class AuthController {
         if (found.isEmpty() || !encoder.matches(req.password(), found.get().getPasswordHash())) {
             return ResponseEntity.status(401).body("Wrong email or password");
         }
-        User u = found.get();
-        return ResponseEntity.ok(Map.of(
-                "id", u.getId(), "name", u.getName(), "email", u.getEmail()));
+        return ResponseEntity.ok(response(found.get()));
     }
 }

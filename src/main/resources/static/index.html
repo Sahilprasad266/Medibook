@@ -62,7 +62,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const today = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 function toast(m){ const t=$("#toast"); t.textContent=m; t.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>t.style.display="none",2800); }
 function banner(m){ const b=$("#msg"); b.textContent=m||""; b.style.display=m?"block":"none"; }
-const store = { get(){ try{ return localStorage.getItem("mb_name")||""; }catch(e){ return ""; } }, set(v){ try{ localStorage.setItem("mb_name",v); }catch(e){} } };
+const store = { get(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
 
 /* ---------- pictures ---------- */
 const LOGO = `<svg class="logo" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0f8b8d"/><path d="M16 8v16M8 16h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`;
@@ -74,7 +74,9 @@ const SPEC = {"General Physician":"🩺","Cardiologist":"❤️","Dermatologist"
 /* ---------- talking to the Spring Boot backend ---------- */
 async function call(url, opt){
   let r;
+  if(token){ opt = opt || {}; opt.headers = Object.assign({}, opt.headers, {"Authorization":"Bearer "+token}); }
   try{ r = await fetch(url, opt); }catch(e){ throw new Error("Cannot reach the backend. Is Spring Boot running?"); }
+  if(r.status===401 && token){ logout(); throw new Error("Session expired. Please log in again."); }
   const t = await r.text(); let d = t;
   try{ d = JSON.parse(t); }catch(e){}
   if(!r.ok) throw new Error(typeof d==="string" && d ? d : "Request failed ("+r.status+")");
@@ -83,7 +85,8 @@ async function call(url, opt){
 const json = body => ({ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) });
 
 /* ---------- state ---------- */
-let docs = [], queues = {}, view = "doctors", name = store.get();
+let docs = [], queues = {}, view = "doctors", name = store.get("mb_name"), token = store.get("mb_token"), authMode = "login";
+function logout(){ name = ""; token = ""; store.set("mb_name",""); store.set("mb_token",""); render(); }
 async function loadDocs(){ try{ docs = await call("/api/doctors"); banner(""); }catch(e){ docs = []; banner(e.message); } }
 async function loadQueues(){
   const r = await Promise.all(docs.map(d => call("/api/queue/"+d.id).catch(() => null)));
@@ -92,15 +95,18 @@ async function loadQueues(){
 
 /* ---------- views ---------- */
 function render(){
-  if(!name){ $("#top").innerHTML=""; return renderName(); }
+  if(!token){ $("#top").innerHTML=""; return renderAuth(); }
   $("#top").innerHTML = `<div class="wrap bar"><span class="brand">${LOGO}MediBook</span>
    <nav class="tabs">${[["doctors","Doctors"],["appts","My Appointments"],["queue","Live Queue"]].map(([v,l]) => `<button class="tab ${view===v?"on":""}" data-a="tab" data-v="${v}">${l}</button>`).join("")}</nav>
-   <span class="who">${esc(name)} · <a href="#" data-a="rename">Change name</a></span></div>`;
+   <span class="who">${esc(name)} · <a href="#" data-a="logout">Log out</a></span></div>`;
   if(view==="doctors") renderDoctors(); else if(view==="appts") renderAppts(); else renderQueue();
 }
-function renderName(){
-  $("#app").innerHTML = `<div class="card gate"><h2>Welcome to MediBook</h2><p class="muted">Enter your name to book appointments. Real login comes in the next step.</p>
-   <input id="nm" placeholder="Your full name"><div class="err" id="nerr"></div><button class="btn" style="width:100%" data-a="setname">Continue</button></div>`;
+function renderAuth(){
+  const reg = authMode==="register";
+  $("#app").innerHTML = `<div class="card gate"><h2>${reg?"Create account":"Welcome back"}</h2>
+   ${reg?`<input id="nm" placeholder="Full name">`:""}<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (6+ characters)">
+   <div class="err" id="nerr"></div><button class="btn" style="width:100%" data-a="auth">${reg?"Sign up":"Log in"}</button>
+   <p class="muted">${reg?"Already registered?":"New here?"} <a href="#" data-a="mode">${reg?"Log in":"Create an account"}</a></p></div>`;
 }
 async function renderDoctors(){
   await loadDocs(); await loadQueues();
@@ -120,7 +126,7 @@ function drawDoctors(){
 }
 async function renderAppts(){
   let list = [];
-  try{ await loadDocs(); list = await call("/api/appointments?patientName="+encodeURIComponent(name)); await loadQueues(); }catch(e){ banner(e.message); }
+  try{ await loadDocs(); list = await call("/api/appointments"); await loadQueues(); }catch(e){ banner(e.message); }
   list.sort((a,b) => b.id-a.id);
   $("#app").innerHTML = `<h2>My appointments</h2>` + (list.length ? `<div class="grid">${list.map(a => {
     const d = docs.find(x => x.id===a.doctorId) || {name:"Doctor #"+a.doctorId,specialization:"",room:"-",avgMinutes:10};
@@ -129,7 +135,7 @@ async function renderAppts(){
     return `<div class="card"><div class="row"><div class="av">#${a.token}</div><div><b>${esc(d.name)}</b><div class="muted">${esc(d.specialization)} · Room ${esc(d.room)}</div></div></div>
      <p class="muted">${a.date}${a.reason?" · "+esc(a.reason):""}</p>${live}<span class="chip ${a.status}">${a.status}</span>
      ${a.status==="Booked"?` <button class="btn danger" data-a="cancel" data-id="${a.id}">Cancel</button>`:""}</div>`; }).join("")}</div>`
-    : `<div class="empty">No appointments for “${esc(name)}” yet. Names must match exactly.</div>`);
+    : `<div class="empty">No appointments yet. Book one from the Doctors tab.</div>`);
 }
 async function renderQueue(){
   await loadDocs(); await loadQueues();
@@ -147,8 +153,14 @@ document.addEventListener("click", async e => {
   if(a!=="close") e.preventDefault();
   try{
     if(a==="tab"){ view = el.dataset.v; render(); }
-    else if(a==="setname"){ const v=$("#nm").value.trim(); if(!v){ $("#nerr").textContent="Please enter your name."; return; } name=v; store.set(v); render(); }
-    else if(a==="rename"){ name=""; store.set(""); render(); }
+    else if(a==="mode"){ authMode = authMode==="login" ? "register" : "login"; render(); }
+    else if(a==="auth"){
+      const body = { email:$("#em").value.trim(), password:$("#pw").value };
+      if(authMode==="register") body.name = $("#nm").value.trim();
+      try{ const r = await call("/api/auth/"+authMode, json(body)); name=r.name; token=r.token; store.set("mb_name",name); store.set("mb_token",token); view="doctors"; render(); }
+      catch(err){ $("#nerr").textContent = err.message; }
+    }
+    else if(a==="logout"){ logout(); }
     else if(a==="spec"){ $("#sp").value = el.dataset.s; drawDoctors(); $("#docs").scrollIntoView({behavior:"smooth"}); }
     else if(a==="book"){
       const d = docs.find(x => x.id===id);
@@ -160,7 +172,7 @@ document.addEventListener("click", async e => {
     }
     else if(a==="close"){ $("#dlg").close(); }
     else if(a==="confirm"){
-      const body = { doctorId:id, patientName:name, date:$("#bd").value, reason:$("#br").value.trim() };
+      const body = { doctorId:id, date:$("#bd").value, reason:$("#br").value.trim() };
       if(!body.date){ $("#berr").textContent="Please pick a date."; return; }
       try{ const ap = await call("/api/appointments", json(body)); $("#dlg").close(); toast("Booked! Your token is #"+ap.token); view="appts"; render(); }
       catch(err){ $("#berr").textContent = err.message; }
