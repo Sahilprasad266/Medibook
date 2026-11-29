@@ -36,3 +36,10 @@ A patient-focused healthcare appointment platform with a live queue.
 
 ## Roadmap
 - AI symptom checker using Gemini 
+
+## Screenshots
+
+![Home page](screenshots/home.png)
+![Doctors page](screenshots/doctors.png)
+![Live queue](screenshots/live-queue.png)
+![AI symptom checker](screenshots/symptom-checker.png)
