@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <title>MediBook</title>
 <style>
 :root{--bg:#f3f8f8;--card:#fff;--text:#14302f;--muted:#5d7776;--pri:#0f8b8d;--pri-d:#0b6a6c;--line:#dbe7e6;--chip:#e3f2f1;--ok:#1f9d55;--warn:#b27700;--bad:#c0392b;color-scheme:light}
@@ -46,6 +47,74 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .empty{text-align:center;padding:30px;color:var(--muted)}
 footer{max-width:980px;margin:10px auto 24px;padding:16px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 @media(max-width:700px){.hero{grid-template-columns:1fr}.hero svg{order:-1;max-height:170px}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes drift{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(8deg)}}
+@keyframes dash{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero>svg:not(.art){animation:floaty 5s ease-in-out infinite}
+.doc,.fl{transform-box:fill-box;transform-origin:center}
+.doc{animation:floaty 5s ease-in-out infinite}
+.fl{animation:drift 4s ease-in-out infinite}
+.ecg{stroke-dasharray:600;animation:dash 3s ease-in-out infinite alternate}
+.grid:not(.feat)>.card{animation:fadeUp .45s ease both}
+.grid>.card{transition:transform .2s,box-shadow .2s,border-color .2s}
+.grid>.card:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(15,139,141,.18);border-color:var(--pri)}
+.btn{transition:transform .15s,background .2s}.btn:active{transform:scale(.97)}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}.rv.in{opacity:1;transform:none}
+.ctr{text-align:center}
+.feat .ico{font-size:30px;margin-bottom:6px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+.num{display:grid;place-items:center;width:38px;height:38px;margin:0 auto 8px;border-radius:50%;background:var(--pri);color:#fff;font-weight:700}
+.cta{text-align:center;margin:34px 0 10px;padding:28px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+/* ---- redesign: design tokens ---- */
+:root{--bg:#F8FAFC;--text:#0F172A;--muted:#64748B;--pri:#14B8A6;--pri-d:#0D9488;--sky:#38BDF8;--chip:#D1FAE5;--line:#E2E8F0}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 90% -10%,rgba(56,189,248,.12),transparent),var(--bg)}
+.hero{background:linear-gradient(135deg,#0D9488,#14B8A6 55%,#38BDF8);border-radius:24px;box-shadow:0 18px 40px rgba(20,184,166,.25)}
+.hero h1{font-weight:800;letter-spacing:-.02em}
+.btn{background:linear-gradient(135deg,#14B8A6,#0D9488);border-radius:12px;box-shadow:0 6px 16px rgba(20,184,166,.28)}
+.btn.ghost,.btn.danger,.btn.light{box-shadow:none}
+.btn.light{background:#fff;color:#0D9488}
+.ghostw{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.75);text-decoration:none;display:inline-block;border-radius:12px;padding:9px 16px;font-weight:600;box-shadow:none}
+.card,.step{border-radius:18px;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+header{backdrop-filter:blur(8px)}
+.tabs{overflow-x:auto;max-width:100%;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;position:relative}
+.tab.on::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:3px;border-radius:3px;background:linear-gradient(90deg,#14B8A6,#38BDF8)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chipb{border:1px solid var(--line);background:var(--chip);color:#0D9488;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;transition:transform .15s}
+.chipb:hover{transform:translateY(-2px)}
+.sc{display:flex;gap:14px;align-items:center;margin-bottom:12px}.bot{width:64px;flex:none;animation:floaty 4s ease-in-out infinite}
+.think{display:flex;gap:6px;align-items:center;padding:14px;color:var(--muted)}
+.think span{width:9px;height:9px;border-radius:50%;background:#14B8A6;animation:dot 1s ease-in-out infinite}
+.think span:nth-child(2){animation-delay:.15s}.think span:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{transform:scale(.6);opacity:.5}40%{transform:scale(1);opacity:1}}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:26px;border:2px dashed #14B8A6;border-radius:16px;background:rgba(209,250,229,.35);cursor:pointer;text-align:center;transition:background .2s,transform .2s}
+.drop.over,.drop:hover{background:rgba(209,250,229,.7);transform:scale(1.01)}
+.docart{font-size:40px;animation:floaty 3s ease-in-out infinite}
+#prev.scanning{box-shadow:0 0 0 3px #14B8A6;animation:scanp 1s ease-in-out infinite alternate}
+@keyframes scanp{from{box-shadow:0 0 0 2px rgba(20,184,166,.3)}to{box-shadow:0 0 0 8px rgba(20,184,166,.5)}}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#0D9488;background:var(--chip);border-radius:99px;padding:3px 10px;vertical-align:middle}
+.live i{width:8px;height:8px;border-radius:50%;background:#10B981;animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.6)}100%{box-shadow:0 0 0 9px rgba(16,185,129,0)}}
+.sk{height:190px;background:linear-gradient(90deg,#EEF2F6 25%,#F8FAFC 50%,#EEF2F6 75%);background-size:200% 100%;animation:shim 1.2s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+@keyframes wave{0%,100%{transform:rotate(0)}30%{transform:rotate(18deg)}60%{transform:rotate(-6deg)}}
+.arm{transform-box:fill-box;transform-origin:0 100%;animation:wave 2.4s ease-in-out infinite}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.why div{padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.bar2{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:6px}
+.bar2 b{display:block;height:100%;background:linear-gradient(90deg,#14B8A6,#38BDF8);transition:width .8s ease}
+/* ---- dark mode fix: restore a complete, readable dark palette ---- */
+@media (prefers-color-scheme:dark){
+:root{--bg:#0B1220;--card:#111C2E;--text:#E6EEF8;--muted:#94A3B8;--pri-d:#5EEAD4;--chip:#12332F;--line:#223049;color-scheme:dark}
+body{background:radial-gradient(1000px 420px at 90% -10%,rgba(56,189,248,.10),transparent),var(--bg)}
+header{background:rgba(17,28,46,.92)}
+input,select,textarea{background:#0B1220;color:var(--text)}
+.btn.ghost{background:var(--card);color:var(--pri-d)}
+.sk{background:linear-gradient(90deg,#16233A 25%,#1C2B45 50%,#16233A 75%);background-size:200% 100%}
+}
 </style>
 </head>
 <body>
@@ -86,7 +155,7 @@ const json = body => ({ method:"POST", headers:{"Content-Type":"application/json
 
 /* ---------- state ---------- */
 let docs = [], queues = {}, view = "doctors", name = store.get("mb_name"), token = store.get("mb_token"), authMode = "login";
-function logout(){ name = ""; token = ""; store.set("mb_name",""); store.set("mb_token",""); render(); }
+function logout(){ name = ""; token = ""; store.set("mb_name",""); store.set("mb_token",""); showAuth = false; render(); }
 async function loadDocs(){ try{ docs = await call("/api/doctors"); banner(""); }catch(e){ docs = []; banner(e.message); } }
 async function loadQueues(){
   const r = await Promise.all(docs.map(d => call("/api/queue/"+d.id).catch(() => null)));
@@ -95,7 +164,7 @@ async function loadQueues(){
 
 /* ---------- views ---------- */
 function render(){
-  if(!token){ $("#top").innerHTML=""; return renderAuth(); }
+  if(!token){ $("#top").innerHTML=""; return showAuth ? renderAuth() : renderLanding(); }
   $("#top").innerHTML = `<div class="wrap bar"><span class="brand">${LOGO}MediBook</span>
    <nav class="tabs">${[["doctors","Doctors"],["appts","My Appointments"],["queue","Live Queue"],["symptoms","Symptom Checker"],["report","Report Reader"]].map(([v,l]) => `<button class="tab ${view===v?"on":""}" data-a="tab" data-v="${v}">${l}</button>`).join("")}</nav>
    <span class="who">${esc(name)} · <a href="#" data-a="logout">Log out</a></span></div>`;
@@ -106,9 +175,10 @@ function renderAuth(){
   $("#app").innerHTML = `<div class="card gate"><h2>${reg?"Create account":"Welcome back"}</h2>
    ${reg?`<input id="nm" placeholder="Full name">`:""}<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (6+ characters)">
    <div class="err" id="nerr"></div><button class="btn" style="width:100%" data-a="auth">${reg?"Sign up":"Log in"}</button>
-   <p class="muted">${reg?"Already registered?":"New here?"} <a href="#" data-a="mode">${reg?"Log in":"Create an account"}</a></p></div>`;
+   <p class="muted">${reg?"Already registered?":"New here?"} <a href="#" data-a="mode">${reg?"Log in":"Create an account"}</a></p><p class="muted"><a href="#" data-a="back">← Back to home</a></p></div>`;
 }
 async function renderDoctors(){
+  $("#app").innerHTML = SKEL;
   await loadDocs(); await loadQueues();
   const specs = [...new Set(docs.map(d => d.specialization))];
   $("#app").innerHTML = `<section class="hero"><div><h1>Hello, ${esc(name.split(" ")[0])}. How can we help today?</h1><p>Find a doctor, book a token in seconds and watch your queue live.</p><button class="btn light" data-a="spec" data-s="">Find a doctor</button></div>${HERO}</section>
@@ -129,26 +199,33 @@ async function renderAppts(){
   let list = [];
   try{ await loadDocs(); list = await call("/api/appointments"); await loadQueues(); }catch(e){ banner(e.message); }
   list.sort((a,b) => b.id-a.id);
-  $("#app").innerHTML = `<h2>My appointments</h2>` + (list.length ? `<div class="grid">${list.map(a => {
+  const card = a => {
     const d = docs.find(x => x.id===a.doctorId) || {name:"Doctor #"+a.doctorId,specialization:"",room:"-",avgMinutes:10};
     const q = queues[a.doctorId]; let live = "";
-    if(a.status==="Booked" && a.date===today() && q && q.nowServing!=null){ const ahead=Math.max(0,a.token-q.nowServing); live=`<p>Now serving <b>#${q.nowServing}</b> · about <b>${ahead*d.avgMinutes} min</b> to go</p>`; }
-    return `<div class="card"><div class="row"><div class="av">#${a.token}</div><div><b>${esc(d.name)}</b><div class="muted">${esc(d.specialization)} · Room ${esc(d.room)}</div></div></div>
-     <p class="muted">${a.date}${a.reason?" · "+esc(a.reason):""}</p>${live}<span class="chip ${a.status}">${a.status}</span>
-     ${a.status==="Booked"?` <button class="btn danger" data-a="cancel" data-id="${a.id}">Cancel</button>`:""}</div>`; }).join("")}</div>`
-    : `<div class="empty">No appointments yet. Book one from the Doctors tab.</div>`);
+    if(a.status==="Booked" && a.date===today() && q && q.nowServing!=null){ const ahead = Math.max(0,a.token-q.nowServing); live = `<p>Now serving <b>#${q.nowServing}</b> · about <b>${ahead*d.avgMinutes} min</b> to go</p>`; }
+    return `<div class="card"><div class="row"><div class="av">#${a.token}</div><div><b>${esc(d.name)}</b><div class="muted">${esc(d.specialization)} · Room ${esc(d.room)}</div></div></div><p class="muted">${a.date}${a.reason?" · "+esc(a.reason):""}</p>${live}<span class="chip ${a.status}">${a.status}</span>${a.status==="Booked"?` <button class="btn danger" data-a="cancel" data-id="${a.id}">Cancel</button>`:""}</div>`;
+  };
+  const groups = [["Upcoming","Booked"],["Completed","Completed"],["Cancelled","Cancelled"]].map(([t,st]) => {
+    const it = list.filter(a => a.status===st);
+    return it.length ? `<h3 style="margin-top:22px">${t} (${it.length})</h3><div class="grid">${it.map(card).join("")}</div>` : "";
+  }).join("");
+  $("#app").innerHTML = `<h2>My appointments</h2>` + (list.length ? groups : `<div class="empty"><div style="font-size:46px">📅</div><p>No appointments yet.</p><button class="btn" data-a="tab" data-v="doctors">Find a doctor</button></div>`);
 }
 async function renderQueue(){
   await loadDocs(); await loadQueues();
-  $("#app").innerHTML = `<h2>Live queue (today)</h2><p class="muted">Wait time = patients waiting × the doctor’s average consultation time. <button class="btn ghost" data-a="nextall">Demo: serve next patients</button></p><div class="grid">${docs.map(d => { const q = queues[d.id];
+  $("#app").innerHTML = `<h2>Live queue (today) <span class="live"><i></i>LIVE</span></h2><p class="muted">Wait time = patients waiting × the doctor’s average consultation time. <button class="btn ghost" data-a="nextall">Demo: serve next patients</button></p><div class="grid">${docs.map(d => { const q = queues[d.id];
     return `<div class="card"><b>${esc(d.name)}</b><div class="muted">${esc(d.specialization)} · Room ${esc(d.room)}</div>
-     <div class="stat"><span><b>${q&&q.nowServing!=null?"#"+q.nowServing:"–"}</b><span class="muted">Now serving</span></span><span><b>${q?q.waiting:"–"}</b><span class="muted">Waiting</span></span><span><b>${q?q.estimatedWaitMinutes+" min":"–"}</b><span class="muted">New booking wait</span></span></div></div>`; }).join("")}</div>`;
+     <div class="stat"><span><b>${q&&q.nowServing!=null?"#"+q.nowServing:"–"}</b><span class="muted">Now serving</span></span><span><b>${q?q.waiting:"–"}</b><span class="muted">Waiting</span></span><span><b>${q?q.estimatedWaitMinutes+" min":"–"}</b><span class="muted">New booking wait</span></span></div><div class="bar2"><b style="width:${Math.min(100,(q?q.waiting:0)*12)}%"></b></div></div>`; }).join("")}</div>`;
 }
 
-let pendingSpec = "";
+let pendingSpec = "", showAuth = false;
+const BOT = `<svg viewBox="0 0 64 64" class="bot" aria-hidden="true"><rect x="12" y="20" width="40" height="30" rx="12" fill="#14B8A6"/><circle cx="24" cy="35" r="4.5" fill="#fff"/><circle cx="40" cy="35" r="4.5" fill="#fff"/><path d="M32 20v-8" stroke="#0D9488" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="10" r="4" fill="#38BDF8"/></svg>`;
+const EX = ["Fever and sore throat for 2 days","Headache and nausea since morning","Itchy rash on my arm","Pain in the knee after running"];
+const SKEL = `<div class="grid">${'<div class="card sk"></div>'.repeat(6)}</div>`;
 function renderSymptoms(){
-  $("#app").innerHTML = `<h2>Symptom checker</h2><p class="muted">Describe how you feel. This gives general guidance only and is not a medical diagnosis.</p>
+  $("#app").innerHTML = `<div class="sc">${BOT}<div><h2 style="margin:0">AI symptom checker</h2><p class="muted" style="margin:4px 0 0">Describe how you feel. This gives general information only, not a diagnosis. Please consult a qualified doctor.</p></div></div>
    <div class="card"><textarea id="sy" rows="4" maxlength="500" placeholder="Example: fever and sore throat for 2 days"></textarea>
+   <div class="chips">${EX.map(x => `<button class="chipb" data-a="ex" data-t="${esc(x)}">${esc(x)}</button>`).join("")}</div>
    <div class="err" id="syerr"></div><button class="btn" data-a="check">Check symptoms</button></div><div id="res"></div>`;
 }
 
@@ -157,7 +234,7 @@ function renderReport(){
   reportImg = null;
   $("#app").innerHTML = `<h2>Report reader</h2><p class="muted">Upload a photo of a prescription or lab report and get a simple explanation. This is general information, not a diagnosis, and the AI can misread handwriting. Always confirm with your doctor or pharmacist.</p>
    <div class="card"><p class="muted"><b>Privacy:</b> the image is sent to Google’s Gemini service to be read and is not saved by MediBook. While testing, use a sample document, not a real patient’s report.</p>
-   <input id="rf" type="file" accept="image/*"><img id="prev" alt="Preview" style="display:none;max-width:100%;max-height:260px;margin-top:10px;border-radius:10px">
+   <label class="drop" id="dz" for="rf"><div class="docart">📄</div><b>Drop your report here</b><span class="muted">or tap to choose a photo (JPG, PNG, WebP)</span></label><input id="rf" type="file" accept="image/*" hidden><img id="prev" alt="Preview" style="display:none;max-width:100%;max-height:260px;margin-top:10px;border-radius:10px">
    <div class="err" id="rerr"></div><button class="btn" data-a="explain">Explain this report</button></div><div id="rres"></div>`;
 }
 function handleFile(f){
@@ -179,7 +256,30 @@ function handleFile(f){
   img.src = url;
 }
 
+const LAND = `<svg class="art" viewBox="0 0 440 340" role="img" aria-label="Hospital and doctor illustration"><circle cx="220" cy="165" r="150" fill="rgba(255,255,255,.16)"/><rect x="60" y="112" width="180" height="170" rx="10" fill="#fff"/><rect x="60" y="96" width="180" height="26" rx="8" fill="#e3f2f1"/><circle cx="150" cy="152" r="22" fill="#0f8b8d"/><path d="M150 140v24M138 152h24" stroke="#fff" stroke-width="6" stroke-linecap="round"/><g fill="#cfe6e6"><rect x="80" y="188" width="28" height="22" rx="3"/><rect x="118" y="188" width="28" height="22" rx="3"/><rect x="156" y="188" width="28" height="22" rx="3"/><rect x="194" y="188" width="28" height="22" rx="3"/><rect x="80" y="222" width="28" height="22" rx="3"/><rect x="194" y="222" width="28" height="22" rx="3"/></g><rect x="125" y="236" width="50" height="46" rx="5" fill="#0f8b8d"/><g class="doc"><rect x="268" y="196" width="104" height="92" rx="38" fill="#fff"/><circle cx="320" cy="162" r="34" fill="#f2c6a0"/><path d="M286 158c0-34 68-34 68 0-10-14-58-14-68 0z" fill="#2b3a3a"/><path d="M296 202c0 32 12 42 24 42s24-10 24-42" fill="none" stroke="#0b6a6c" stroke-width="5" stroke-linecap="round"/><circle cx="320" cy="248" r="7" fill="#0b6a6c"/><path class="arm" d="M372 196q22-20 14-44" fill="none" stroke="#f2c6a0" stroke-width="14" stroke-linecap="round"/></g><g class="fl"><path d="M270 54v28M256 68h28" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g><g class="fl" style="animation-delay:1.2s"><path d="M388 112v20M378 122h20" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/></g><g class="fl" style="animation-delay:2.4s"><path d="M36 70v18M27 79h18" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></g><rect x="20" y="294" width="400" height="3" rx="2" fill="rgba(255,255,255,.35)"/><path class="ecg" d="M20 304h90l14-30 22 58 16-44h278" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function renderLanding(){
+  $("#app").innerHTML = `<div class="bar" style="padding:6px 0 14px"><span class="brand">${LOGO}MediBook</span><span><button class="btn ghost" data-a="start" data-m="login">Log in</button> <button class="btn" data-a="start" data-m="register">Sign up</button></span></div>
+   <section class="hero"><div><h1>Your Health,<br>Our Priority.</h1><p>Smarter healthcare, simpler appointments and AI-powered assistance, all in one place.</p><button class="btn light" data-a="start" data-m="register">Find a Doctor</button> <a class="ghostw" href="#" data-a="svc">Explore Services</a>
+   <div class="trust"><span>✔ Easy booking</span><span>⏱ Live wait times</span><span>🚑 Emergency helplines</span></div></div>${LAND}</section>
+   <h2 class="rv ctr" id="svc">Our Services</h2>
+   <div class="grid feat">${[["🩺","Find the right doctor","Search by name or specialty and book in seconds."],["📅","Book appointments","Pick a date and get your queue token instantly."],["⏱️","Live queue","See who is being served now and your estimated wait."],["🤖","AI symptom checker","General guidance on which specialist to see. Not a diagnosis."],["📄","Report reader","Upload a prescription or lab report for a simple explanation."]].map(([i,t,d],n) => `<div class="card rv" data-a="start" data-m="login" style="cursor:pointer;transition-delay:${n*80}ms"><div class="ico">${i}</div><b>${t}</b><p class="muted">${d}</p></div>`).join("")}</div>
+   <h2 class="rv ctr" style="margin-top:34px">Why choose MediBook?</h2><div class="why">${["Easy appointment booking","Convenient doctor discovery","Live queue updates","AI-powered healthcare assistance","Simple medical report explanations"].map(w => `<div class="rv">✔ ${w}</div>`).join("")}</div>
+   <h2 class="rv ctr" style="margin-top:34px">How it works</h2>
+   <div class="steps">${[["Find a doctor","Browse by specialty or search by name."],["Book your token","Pick a date and get a queue number."],["Track your queue","Watch the live wait and arrive on time."]].map(([t,d],n) => `<div class="step rv" style="transition-delay:${n*100}ms"><span class="num">${n+1}</span><b>${t}</b><p class="muted">${d}</p></div>`).join("")}</div>
+   <div class="card cta rv"><h2 style="margin-top:0">Ready to skip the wait?</h2><button class="btn" data-a="start" data-m="register">Create your account</button></div>`;
+  reveal();
+}
+function reveal(){
+  const els = document.querySelectorAll(".rv");
+  if(!("IntersectionObserver" in window)){ els.forEach(e => e.classList.add("in")); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.15});
+  els.forEach(e => io.observe(e));
+}
+
 /* ---------- events ---------- */
+document.addEventListener("dragover", e => { if(e.target.closest && e.target.closest("#dz")){ e.preventDefault(); $("#dz").classList.add("over"); } });
+document.addEventListener("dragleave", () => { const z = $("#dz"); if(z) z.classList.remove("over"); });
+document.addEventListener("drop", e => { if(e.target.closest && e.target.closest("#dz")){ e.preventDefault(); $("#dz").classList.remove("over"); handleFile(e.dataTransfer.files[0]); } });
 document.addEventListener("input", e => { if(e.target.id==="q") drawDoctors(); });
 document.addEventListener("change", e => { if(e.target.id==="sp") drawDoctors(); if(e.target.id==="rf") handleFile(e.target.files[0]); });
 document.addEventListener("click", async e => {
@@ -188,6 +288,10 @@ document.addEventListener("click", async e => {
   if(a!=="close") e.preventDefault();
   try{
     if(a==="tab"){ view = el.dataset.v; render(); }
+    else if(a==="ex"){ $("#sy").value = el.dataset.t; }
+    else if(a==="svc"){ $("#svc").scrollIntoView({behavior:"smooth"}); }
+    else if(a==="start"){ authMode = el.dataset.m; showAuth = true; render(); window.scrollTo(0,0); }
+    else if(a==="back"){ showAuth = false; render(); }
     else if(a==="mode"){ authMode = authMode==="login" ? "register" : "login"; render(); }
     else if(a==="auth"){
       const body = { email:$("#em").value.trim(), password:$("#pw").value };
@@ -208,7 +312,7 @@ document.addEventListener("click", async e => {
     else if(a==="check"){
       const t = $("#sy").value.trim();
       if(!t){ $("#syerr").textContent = "Please describe your symptoms."; return; }
-      $("#syerr").textContent = ""; $("#res").innerHTML = `<p class="muted">Checking…</p>`; el.disabled = true;
+      $("#syerr").textContent = ""; $("#res").innerHTML = `<div class="think"><span></span><span></span><span></span> AI is thinking…</div>`; el.disabled = true;
       try{
         const r = await call("/api/symptoms/check", json({symptoms:t}));
         const col = r.urgency==="emergency" ? "var(--bad)" : r.urgency==="soon" ? "var(--warn)" : "var(--ok)";
@@ -219,11 +323,13 @@ document.addEventListener("click", async e => {
     }
     else if(a==="explain"){
       if(!reportImg){ $("#rerr").textContent = "Please choose an image first."; return; }
-      $("#rerr").textContent = ""; $("#rres").innerHTML = `<p class="muted">Reading the document… this can take 10 to 20 seconds.</p>`; el.disabled = true;
+      $("#prev").classList.add("scanning");
+      $("#rerr").textContent = ""; $("#rres").innerHTML = `<div class="think"><span></span><span></span><span></span> Scanning your document… 10 to 20 seconds</div>`; el.disabled = true;
       try{
         const r = await call("/api/prescriptions/explain", json({image:reportImg, mimeType:"image/jpeg"}));
         $("#rres").innerHTML = `<div class="card" style="margin-top:14px"><div style="white-space:pre-wrap">${esc(r.explanation)}</div><p class="muted">${esc(r.disclaimer)}</p></div>`;
       }catch(err){ $("#rres").innerHTML = ""; $("#rerr").textContent = err.message; }
+      $("#prev").classList.remove("scanning");
       el.disabled = false;
     }
     else if(a==="gospec"){ pendingSpec = el.dataset.s; view = "doctors"; render(); }

@@ -28,10 +28,12 @@ public class GeminiService {
         this.model = model;
     }
 
+    // Text only (used by the symptom checker)
     public String ask(String systemText, String userText) {
         return generate(systemText, List.of(Map.of("text", userText)));
     }
 
+    // Text plus an image (used by the report reader)
     public String askWithImage(String systemText, String userText, String mimeType, String base64) {
         return generate(systemText, List.of(
                 Map.of("inlineData", Map.of("mimeType", mimeType, "data", base64)),
@@ -46,25 +48,40 @@ public class GeminiService {
         Map<String, Object> system = Map.of("parts", List.of(Map.of("text", systemText)));
         Map<String, Object> content = Map.of("parts", parts);
         Map<String, Object> body = Map.of("systemInstruction", system, "contents", List.of(content));
-        try {
-            Map<?, ?> res = client.post()
-                    .uri("/v1beta/models/{m}:generateContent", model)
-                    .header("x-goog-api-key", apiKey)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(body)
-                    .retrieve()
-                    .body(Map.class);
-            return extractText(res);
-        } catch (RestClientResponseException e) {
-            log.error("Gemini error {}: {}", e.getStatusCode().value(), e.getResponseBodyAsString());
-            if (e.getStatusCode().value() == 429) {
-                throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
-                        "AI is busy. Please try again in a minute");
+
+        int[] waitsMs = {1000, 2500};
+        for (int attempt = 0; ; attempt++) {
+            try {
+                Map<?, ?> res = client.post()
+                        .uri("/v1beta/models/{m}:generateContent", model)
+                        .header("x-goog-api-key", apiKey)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(body)
+                        .retrieve()
+                        .body(Map.class);
+                return extractText(res);
+            } catch (RestClientResponseException e) {
+                int code = e.getStatusCode().value();
+                log.error("Gemini error {} (attempt {}): {}", code, attempt + 1, e.getResponseBodyAsString());
+                if ((code == 503 || code == 429) && attempt < waitsMs.length) {
+                    try {
+                        Thread.sleep(waitsMs[attempt]);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                                "Request was interrupted");
+                    }
+                    continue;
+                }
+                if (code == 429 || code == 503) {
+                    throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                            "AI is busy right now. Please try again in a minute");
+                }
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "AI service error");
+            } catch (ResourceAccessException e) {
+                log.error("Cannot reach Gemini", e);
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Cannot reach the AI service");
             }
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "AI service error");
-        } catch (ResourceAccessException e) {
-            log.error("Cannot reach Gemini", e);
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Cannot reach the AI service");
         }
     }
 
