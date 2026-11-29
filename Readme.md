@@ -40,6 +40,6 @@ A patient-focused healthcare appointment platform with a live queue.
 ## Screenshots
 
 ![Home page](screenshots/home.png)
-![Doctors page](screenshots/doctors.png)
+
 ![Live queue](screenshots/live-queue.png)
 ![AI symptom checker](screenshots/symptom-checker.png)
